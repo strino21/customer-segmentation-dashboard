@@ -8,6 +8,9 @@ apprendimento automatico non supervisionato (K-Means) e dashboard interattiva.
 (email, OCR, geolocalizzazione, traduzione) con crediti prepagati. Tutti i dati sono
 **sintetici**, generati per l'occasione, e non contengono informazioni personali.
 
+Per verificare il metodo su dati reali, la stessa analisi è applicata anche al dataset
+pubblico **UCI Online Retail** (transazioni di un e-commerce britannico, 2010–2011).
+
 ![Dashboard: i gruppi di clienti](immagini/dashboard_gruppi.png)
 
 ## Cosa fa
@@ -16,12 +19,20 @@ apprendimento automatico non supervisionato (K-Means) e dashboard interattiva.
 2. **Analizza** i dati: gestione dei valori mancanti, normalizzazione, scelta del numero di
    gruppi con metodo del gomito e silhouette, K-Means con k = 3.
 3. **Mostra** i risultati in una dashboard Streamlit: grafico dei gruppi, profilo di ogni
-   gruppo, filtri per zona, periodo e categoria, classificazione di un nuovo cliente.
+   gruppo con la quota di fatturato, filtri (zona, periodo e categoria per i dati sintetici;
+   paese e periodo per quelli reali), classificazione di un nuovo cliente. Dalla barra
+   laterale si sceglie il **dataset** (sintetico o reale), l'**algoritmo** (K-Means,
+   gerarchico di Ward, Gaussian Mixture) e il **numero di gruppi** (da 3 a 5); grafico,
+   profili e metriche di qualità si aggiornano di conseguenza.
+4. **Sperimenta** su entrambi i dataset (sintetico e reale): confronto di K-Means con il
+   clustering gerarchico (Ward) e con Gaussian Mixture, effetto dell'anzianità del cliente
+   e valore economico di ogni gruppo.
 
 ## Requisiti
 
 - Python 3.11 o successivo
-- Le librerie in `requirements.txt` (pandas, numpy, scikit-learn, matplotlib, streamlit, joblib)
+- Le librerie in `requirements.txt` (pandas, numpy, scikit-learn, matplotlib, streamlit, joblib,
+  openpyxl per leggere il file Excel del dataset reale)
 
 ## Installazione
 
@@ -47,7 +58,8 @@ pip install -r requirements.txt
 Tutti i comandi vanno lanciati dalla cartella principale del progetto
 (`cd customer-segmentation-dashboard`), con l'ambiente virtuale attivo.
 
-I risultati sono già inclusi nel repository, quindi la dashboard si può avviare subito:
+I dati preparati sono già inclusi nel repository, quindi la dashboard si può avviare subito
+(il clustering scelto nella barra laterale viene calcolato all'avvio, in pochi secondi):
 
 ```bash
 streamlit run src/app.py
@@ -62,6 +74,21 @@ streamlit run src/app.py      # apre la dashboard nel browser (http://localhost:
 ```
 
 Con gli stessi parametri i file generati sono **identici** a ogni esecuzione.
+
+### Dataset reale ed esperimenti
+
+1. Scarica il dataset da https://archive.ics.uci.edu/dataset/352/online-retail
+   (pulsante *Download*), estrai lo zip e metti `Online Retail.xlsx` in `data/raw/`.
+   Il file non è nel repository (circa 23 MB).
+2. Esegui:
+
+```bash
+python src/real_data.py       # crea data/real_customers.csv (una riga per cliente)
+python src/experiments.py     # crea le tabelle in risultati/ e i grafici reale_*.png
+```
+
+`data/real_customers.csv` è già incluso, quindi `experiments.py` si può eseguire anche
+senza scaricare il file originale.
 
 ## Parametri di riproducibilità
 
@@ -89,18 +116,50 @@ Verifica con i profili usati per generare i dati (`profiles.csv`, non usato dal 
 K-Means ritrova tutti i clienti molto attivi; i clienti recenti finiscono con gli occasionali,
 perché nei comportamenti di acquisto (R, F, M) sono simili.
 
+## Esperimenti (sintesi)
+
+I risultati completi sono in `risultati/` (un file CSV per tabella).
+
+- **Pulizia del dataset reale:** da 541.909 righe a 392.692 (tolte righe senza cliente,
+  resi, quantità o prezzi non positivi, duplicati) → **4.338 clienti**.
+- **Trasformazione logaritmica:** sui dati reali, molto asimmetrici, senza logaritmo
+  K-Means isola gruppi di 2 clienti (silhouette alta ma gruppi inutili); con log(1 + x)
+  i gruppi sono equilibrati.
+- **Confronto tra algoritmi:** su entrambi i dataset K-Means ottiene le metriche migliori o
+  comparabili; sui dati sintetici Gaussian Mixture ha la silhouette più alta con k = 3
+  (0,535) ma ricostruisce molto peggio i profili veri (ARI 0,293 contro 0,664).
+- **Anzianità:** sui dati sintetici con k = 5 separa i clienti recenti (60 su 60 in un
+  gruppo dei nuovi iscritti); sui dati reali migliora la silhouette con k = 3 (0,324 contro 0,284).
+- **Valore dei gruppi piccoli:** nei dati reali con k = 4 il gruppo dei clienti migliori
+  è il 17% dei clienti ma vale il 64% del fatturato.
+
+| Parametro (esperimenti) | Valore | Dove |
+|---|---|---|
+| Algoritmi | K-Means, gerarchico (Ward), Gaussian Mixture | `src/experiments.py` |
+| Metriche | silhouette, Davies-Bouldin, Calinski-Harabasz, ARI (solo sintetico) | `src/experiments.py` |
+| Variabili dataset reale | giorni dall'ultimo ordine, numero di ordini, spesa media per ordine (+ giorni dal primo ordine) | `src/experiments.py` |
+| Trasformazione dati reali | log(1 + x), poi z-score | `src/experiments.py` |
+
+Fonte del dataset reale: Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning
+Repository. https://doi.org/10.24432/C5BW33 (licenza CC BY 4.0).
+
 ## Struttura del progetto
 
 ```
 ├── data/
 │   ├── customers.csv      # dati sintetici dei clienti (una riga per cliente)
 │   ├── profiles.csv       # profilo con cui è stato generato ogni cliente (verifica finale in analysis.py)
-│   └── clusters.csv       # risultati: ogni cliente con il suo gruppo e segmento
+│   ├── clusters.csv       # risultati: ogni cliente con il suo gruppo e segmento
+│   ├── real_customers.csv # dataset reale preparato: una riga per cliente
+│   └── raw/               # file originale UCI (non incluso, vedi sopra)
 ├── immagini/              # grafici del gomito e della silhouette, screenshot della dashboard
-├── models/                # modello K-Means e scaler salvati (usati dalla dashboard)
+├── models/                # modello K-Means e scaler della configurazione principale (salvati da analysis.py)
+├── risultati/             # tabelle CSV degli esperimenti
 ├── src/
 │   ├── generate_data.py   # generatore dei dati sintetici
 │   ├── analysis.py        # preparazione, scelta di k, clustering, salvataggio
+│   ├── real_data.py       # preparazione del dataset reale UCI Online Retail
+│   ├── experiments.py     # confronto tra algoritmi, anzianità, valore dei gruppi
 │   └── app.py             # dashboard Streamlit
 ├── requirements.txt
 ├── LICENSE

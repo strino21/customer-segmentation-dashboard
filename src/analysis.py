@@ -39,8 +39,10 @@ ELBOW_K_VALUES = range(1, 11)
 SILHOUETTE_K_VALUES = range(2, 11)
 COMPARED_K_VALUES = [3, 4]
 
-# Numero di gruppi scelto: la silhouette è quasi uguale per k = 3 (0,500) e k = 4 (0,499),
-# ma con k = 4 si stacca un gruppo di soli 15 clienti, troppo piccolo per azioni di marketing
+# Numero di gruppi scelto: la silhouette è quasi uguale per k = 3 (0,500) e k = 4 (0,499).
+# Con k = 4 si stacca un gruppo di 15 inattivi con spesa media alta (2,9% del fatturato,
+# 703 € per cliente): resta dentro gli Inattivi come micro-segmento da riattivare per primo
+# (vedi risultati/valore_gruppi_sintetico_k4.csv, creato da experiments.py)
 CHOSEN_K = 3
 
 # Nomi dei segmenti, assegnati in name_segments guardando il profilo di ogni gruppo

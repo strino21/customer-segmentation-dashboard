@@ -1,0 +1,4 @@
+gruppo,clienti,mediana_days_since_last,mediana_recharges,mediana_avg_spent,fatturato,quota_clienti_%,quota_fatturato_%,fatturato_per_cliente
+2,60,12.0,24.0,166.4,267809.0,15.0,74.8,4463.0
+0,111,167.0,6.0,98.0,61246.0,27.8,17.1,552.0
+1,229,58.0,3.0,34.1,29087.0,57.2,8.1,127.0
