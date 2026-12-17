@@ -5,13 +5,13 @@ segmentazione automatica dei clienti di una startup digitale di servizi con
 apprendimento automatico non supervisionato (K-Means) e dashboard interattiva.
 
 **AlveareAPI** è una startup immaginaria: una piattaforma italiana di API a consumo
-(email, OCR, geolocalizzazione, traduzione) con crediti prepagati. Tutti i dati sono
+(email, OCR, geolocalizzazione, traduzione) con crediti prepagati. I dati di AlveareAPI sono
 **sintetici**, generati per l'occasione, e non contengono informazioni personali.
 
 Per verificare il metodo su dati reali, la stessa analisi è applicata anche al dataset
 pubblico **UCI Online Retail** (transazioni di un e-commerce britannico, 2010–2011).
 
-![Dashboard: i gruppi di clienti](immagini/dashboard_gruppi.png)
+![Dashboard: dati sintetici, K-Means con k = 3](immagini/dashboard_sintetico.png)
 
 ## Cosa fa
 
@@ -59,7 +59,8 @@ Tutti i comandi vanno lanciati dalla cartella principale del progetto
 (`cd customer-segmentation-dashboard`), con l'ambiente virtuale attivo.
 
 I dati preparati sono già inclusi nel repository, quindi la dashboard si può avviare subito
-(il clustering scelto nella barra laterale viene calcolato all'avvio, in pochi secondi):
+(ogni clustering scelto nella barra laterale viene calcolato la prima volta che lo si
+sceglie, in pochi secondi, e poi resta in memoria):
 
 ```bash
 streamlit run src/app.py
@@ -125,9 +126,10 @@ I risultati completi sono in `risultati/` (un file CSV per tabella).
 - **Trasformazione logaritmica:** sui dati reali, molto asimmetrici, senza logaritmo
   K-Means isola gruppi di 2 clienti (silhouette alta ma gruppi inutili); con log(1 + x)
   i gruppi sono equilibrati.
-- **Confronto tra algoritmi:** su entrambi i dataset K-Means ottiene le metriche migliori o
-  comparabili; sui dati sintetici Gaussian Mixture ha la silhouette più alta con k = 3
-  (0,535) ma ricostruisce molto peggio i profili veri (ARI 0,293 contro 0,664).
+- **Confronto tra algoritmi:** sui dati reali K-Means ottiene le metriche migliori per
+  k = 3, 4 e 5; sui dati sintetici è il migliore con k = 3 (ARI 0,664), mentre con k = 4 e 5
+  Ward o Gaussian Mixture lo superano su alcune metriche. Con k = 3 Gaussian Mixture ha la
+  silhouette più alta (0,535) ma ricostruisce molto peggio i profili veri (ARI 0,293).
 - **Anzianità:** sui dati sintetici con k = 5 separa i clienti recenti (60 su 60 in un
   gruppo dei nuovi iscritti); sui dati reali migliora la silhouette con k = 3 (0,324 contro 0,284).
 - **Valore dei gruppi piccoli:** nei dati reali con k = 4 il gruppo dei clienti migliori
